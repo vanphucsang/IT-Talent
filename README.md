@@ -71,20 +71,18 @@ pip install -r requirements.txt
 ```
 
 ### Bước 4.2: Cấu hình biến môi trường (`.env`)
-Tạo file `.env` tại thư mục `backend/` từ mẫu `.env.example`:
+Sao chép `backend/.env.example` thành `backend/.env` rồi điền giá trị thật (file `.env` không được commit):
 ```ini
-# Kết nối MySQL
-DATABASE_URL=mysql+pymysql://root:password@127.0.0.1:3306/it_talent_ai?charset=utf8mb4
-
-# Bảo mật JWT
-SECRET_KEY=it_talent_ai_super_secret_jwt_key_2026_at_least_32_bytes_long!
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=60
-
-# Cấu hình AI Client (Claude LLM)
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
-AI_MODE=mock  # Chọn 'mock' để chạy offline hoặc 'real' khi có API Key
+DATABASE_URL=mysql+pymysql://USER:PASSWORD@127.0.0.1:3306/it_talent_ai?charset=utf8mb4
+JWT_SECRET_KEY=<chuỗi ngẫu nhiên từ 32 ký tự trở lên>
+JWT_ALGORITHM=HS256
+JWT_ACCESS_TOKEN_EXPIRE_MINUTES=60
+AI_MODE=mock
+AI_API_KEY=
 ```
+* `DATABASE_URL` và `JWT_SECRET_KEY` là bắt buộc. Thiếu hoặc dùng giá trị mẫu thì ứng dụng không khởi động và báo lỗi rõ ràng.
+* Tạo `JWT_SECRET_KEY` bằng lệnh: `python -c "import secrets; print(secrets.token_urlsafe(48))"`
+* `AI_MODE=mock` dùng AI giả lập, không cần khóa. `AI_MODE=real` gọi Claude thật và bắt buộc có `AI_API_KEY`.
 
 ### Bước 4.3: Khởi chạy Server
 ```bash
