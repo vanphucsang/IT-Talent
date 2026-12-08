@@ -67,7 +67,7 @@ def get_candidate(
     if current_user.role != "candidate":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Bạn không có quyền truy cập chức năng ứng viên"
+            detail="Chức năng chỉ dành cho ứng viên"
         )
 
     return current_user
@@ -79,7 +79,7 @@ def get_recruiter(
     if current_user.role != "recruiter":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Bạn không có quyền truy cập chức năng nhà tuyển dụng"
+            detail="Chức năng chỉ dành cho nhà tuyển dụng"
         )
 
     return current_user
