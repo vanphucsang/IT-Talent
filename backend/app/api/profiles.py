@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.user import User
-from app.core.dependencies import get_candidate
+from app.api.dependencies import get_candidate
 from app.schemas.profile import ProfileUpdate, ProfileSkillIn, ProfileOut
 from app.services.profile_service import (
     get_my_profile,

@@ -27,7 +27,7 @@ from app.utils.pdf_parser import (
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
 
 
-def _get_candidate_profile(db: Session, user: User) -> Profile:
+def get_candidate_profile(db: Session, user: User) -> Profile:
     profile = db.query(Profile).filter(Profile.user_id == user.id).first()
     if profile is None:
         raise HTTPException(
@@ -119,7 +119,7 @@ def process_cv_upload(
             detail="Dung lượng CV không được vượt quá 5 MB",
         )
 
-    profile = _get_candidate_profile(db, user)
+    profile = get_candidate_profile(db, user)
 
     try:
         cv_text = extract_pdf_text(file_content)
@@ -187,7 +187,7 @@ def process_cv_upload(
 
 
 def get_cv_status(db: Session, user: User, cv_id: int) -> CvStatusOut:
-    profile = _get_candidate_profile(db, user)
+    profile = get_candidate_profile(db, user)
     cv_file = (
         db.query(CvFile)
         .filter(CvFile.id == cv_id, CvFile.profile_id == profile.id)
@@ -208,7 +208,7 @@ def confirm_cv(
     request: CvConfirmIn,
 ) -> ProfileOut:
     """Persist the candidate-edited CV fields and skills into their own profile."""
-    profile = _get_candidate_profile(db, user)
+    profile = get_candidate_profile(db, user)
     cv_file = (
         db.query(CvFile)
         .filter(CvFile.id == cv_id, CvFile.profile_id == profile.id)
