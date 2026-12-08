@@ -1,3 +1,7 @@
+import os
+
+os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-key-not-for-production-use-0123456789")
+
 import pytest
 from app.db.session import SessionLocal
 from app.models import User, Skill
