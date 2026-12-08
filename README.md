@@ -97,25 +97,13 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 Frontend được thiết kế theo cấu trúc Static Web hiện đại, không cần build nặng nề:
 1. Mở file `frontend/login.html` trực tiếp bằng trình duyệt Chrome/Edge hoặc dùng tiện ích **Live Server** trong VS Code.
 2. Các trang chính của hệ thống:
-   * **`frontend/login.html`**: Trang Đăng nhập & Đăng ký phân quyền (tích hợp nút chọn 1 chạm tài khoản mẫu).
+   * **`frontend/login.html`**: Trang Đăng nhập & Đăng ký phân quyền.
    * **`frontend/profile.html`**: Trang Hồ sơ năng lực 3D, Lộ trình nghề nghiệp, Quản lý 60 kỹ năng và Vùng nguy hiểm xóa tài khoản.
    * **`frontend/jobs.html`**: Trung tâm Quản lý tin tuyển dụng & Đối sánh ứng viên AI dành cho Nhà tuyển dụng.
-   * **`frontend/demo_video.html`**: Trình phát Video mô phỏng tương tác 60fps toàn bộ 6 chức năng.
 
 ---
 
-## 🔑 6. Danh sách Tài khoản mẫu dùng để Test (1 Chạm)
-
-| Vai trò | Email đăng nhập | Mật khẩu | Ghi chú |
-| :--- | :--- | :---: | :--- |
-| **Ứng viên (Candidate)** | `chiducofficial@gmail.com` | `12345678` | Tài khoản Võ Chí Đức, có sẵn hồ sơ 3D và 12 kỹ năng |
-| **Ứng viên (Senior)** | `nguyen.senior@example.com` | `12345678` | Đạt cấp độ Senior, đã hoàn tất tóm tắt AI |
-| **Nhà tuyển dụng (Recruiter)** | `hr@fpt.com` | `12345678` | FPT Software, có sẵn các tin tuyển dụng đang mở |
-| **Nhà tuyển dụng (VNG)** | `tuyendung@vng.com` | `12345678` | VNG Corporation, vị trí Fullstack & DevOps |
-
----
-
-## 🧪 7. Chạy Kiểm thử Tự động (Automated Test Suite)
+## 🧪 6. Chạy Kiểm thử Tự động (Automated Test Suite)
 Hệ thống tích hợp bộ kiểm thử toàn diện với pytest kiểm tra chặt chẽ toàn bộ logic nghiệp vụ và quyền truy cập:
 
 ```bash
@@ -134,7 +122,7 @@ $$\mathbf{88 / 88\ tests\ PASSED}\ (100\%)$$
 
 ---
 
-## 📂 8. Cấu trúc thư mục dự án
+## 📂 7. Cấu trúc thư mục dự án
 
 ```text
 IT_Talent_AI_Profile_Code/
@@ -152,7 +140,7 @@ IT_Talent_AI_Profile_Code/
 │   └── .env.example         # File mẫu cấu hình biến môi trường
 ├── database/                # Mã nguồn SQL (schema.sql, seed_skills.sql, sample_data.sql)
 ├── docs/                    # Tài liệu kỹ thuật & Bảng kiểm thử (KT-01)
-├── frontend/                # Giao diện người dùng HTML/CSS/JS (login, profile, jobs, demo)
+├── frontend/                # Giao diện người dùng HTML/CSS/JS (login, profile, jobs, candidates, match, cv-upload, evaluation)
 └── README.md                # Hướng dẫn chi tiết cài đặt và sử dụng
 ```
 
