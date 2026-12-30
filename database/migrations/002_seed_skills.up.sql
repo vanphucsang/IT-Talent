@@ -1,11 +1,8 @@
 -- =====================================================================
 -- HỆ THỐNG IT TALENT AI PROFILE (NHÓM 10)
--- Script: database/seed_skills.sql
--- Mục đích: Nạp danh mục 60 kỹ năng chuẩn chia đều vào 6 nhóm (10 kỹ năng/nhóm)
+-- Migration 002: nạp danh mục 60 kỹ năng chuẩn chia đều vào 6 nhóm (10 kỹ năng/nhóm)
 -- Các nhóm: Backend, Frontend, Database, DevOps, Data/AI, Khác
 -- =====================================================================
-
-USE it_talent_ai;
 
 INSERT INTO skills (name, skill_group) VALUES
 -- 1. Nhóm Backend (10 kỹ năng)

@@ -45,10 +45,16 @@ def test_jwt_token_invalid_signature():
 # ==========================================
 # TEST TASK [TK-02]: Register & Login API
 # ==========================================
-def test_login_success_sample_account():
-    # Sử dụng tài khoản mẫu đã tạo ở Task NT-04
+def test_login_success_new_account():
+    email = "test_login_" + uuid.uuid4().hex[:8] + "@test.com"
+    client.post("/auth/register", json={
+        "email": email,
+        "password": "12345678",
+        "full_name": "Test Login",
+        "role": "candidate"
+    })
     res = client.post("/auth/login", json={
-        "email": "nguyen.senior@example.com",
+        "email": email,
         "password": "12345678"
     })
     assert res.status_code == 200

@@ -1,14 +1,8 @@
 -- =====================================================================
 -- HỆ THỐNG IT TALENT AI PROFILE (NHÓM 10)
--- Script: database/schema.sql
--- Mục đích: Khởi tạo database và 7 bảng nghiệp vụ theo tài liệu Thiết kế hệ thống (Mục 5.3, 5.4, 5.5)
+-- Migration 001: khởi tạo 7 bảng nghiệp vụ và 3 chỉ mục (database phải được tạo trước bằng migrate.py create-db)
+-- Nguồn thiết kế: tài liệu Thiết kế hệ thống (Mục 5.3, 5.4, 5.5)
 -- =====================================================================
-
-CREATE DATABASE IF NOT EXISTS it_talent_ai
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE it_talent_ai;
 
 -- 1. BẢNG users: Quản lý tài khoản và vai trò
 CREATE TABLE IF NOT EXISTS users (

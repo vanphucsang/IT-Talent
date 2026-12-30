@@ -1,8 +1,19 @@
 import os
+from pathlib import Path
+
+import pytest
+from dotenv import dotenv_values
+from sqlalchemy.engine import make_url
 
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-key-not-for-production-use-0123456789")
 
-import pytest
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL") or dotenv_values(Path(__file__).resolve().parents[1] / ".env").get("TEST_DATABASE_URL")
+if not TEST_DATABASE_URL:
+    pytest.exit("Chưa cấu hình TEST_DATABASE_URL trong backend/.env. Bộ test chỉ chạy trên database test riêng, xem README mục 3.", returncode=2)
+if not (make_url(TEST_DATABASE_URL).database or "").endswith("_test"):
+    pytest.exit("Tên database trong TEST_DATABASE_URL phải kết thúc bằng _test để không chạy nhầm lên database thật.", returncode=2)
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+
 from app.db.session import SessionLocal
 from app.models import User, Skill
 
