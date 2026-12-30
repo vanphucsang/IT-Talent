@@ -79,10 +79,13 @@ JWT_ALGORITHM=HS256
 JWT_ACCESS_TOKEN_EXPIRE_MINUTES=60
 AI_MODE=mock
 AI_API_KEY=
+AI_MODEL=claude-sonnet-5-5
+LOG_LEVEL=INFO
 ```
 * `DATABASE_URL` và `JWT_SECRET_KEY` là bắt buộc. Thiếu hoặc dùng giá trị mẫu thì ứng dụng không khởi động và báo lỗi rõ ràng.
 * Tạo `JWT_SECRET_KEY` bằng lệnh: `python -c "import secrets; print(secrets.token_urlsafe(48))"`
 * `AI_MODE=mock` dùng AI giả lập, không cần khóa. `AI_MODE=real` gọi Claude thật và bắt buộc có `AI_API_KEY`.
+* `AI_MODEL` là mã model Claude được gọi khi `AI_MODE=real`. `LOG_LEVEL` là mức ghi log (`DEBUG`, `INFO`, `WARNING`, `ERROR`).
 
 ### Bước 4.3: Khởi chạy Server
 ```bash

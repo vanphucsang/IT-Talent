@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 from uuid import uuid4
 
@@ -24,7 +25,10 @@ from app.utils.pdf_parser import (
 )
 
 
+logger = logging.getLogger(__name__)
+
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
+CV_AI_FAILED_MESSAGE = "Không thể phân tích CV bằng AI lúc này. Vui lòng thử lại sau."
 
 
 def get_candidate_profile(db: Session, user: User) -> Profile:
@@ -137,6 +141,7 @@ def process_cv_upload(
     cv_file = _save_cv_record(
         db, profile, original_name, file_content, state="pending"
     )
+    cv_id = cv_file.id
 
     try:
         skills = db.query(Skill).order_by(Skill.name.asc()).all()
@@ -172,13 +177,14 @@ def process_cv_upload(
         cv_file.error_message = None
         db.commit()
         db.refresh(cv_file)
-    except Exception as error:
+    except Exception:
+        logger.exception("Phân tích CV thất bại (cv_id=%s)", cv_id)
         db.rollback()
-        failed_file = db.query(CvFile).filter(CvFile.id == cv_file.id).first()
+        failed_file = db.query(CvFile).filter(CvFile.id == cv_id).first()
         if failed_file is None:
             raise
         failed_file.status = "failed"
-        failed_file.error_message = str(error)[:2000]
+        failed_file.error_message = CV_AI_FAILED_MESSAGE
         db.commit()
         db.refresh(failed_file)
         return _status_output(failed_file)

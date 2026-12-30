@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     AI_MODE: Literal["mock", "real"] = "mock"
     AI_API_KEY: str = ""
+    AI_MODEL: str = "claude-sonnet-5-5"
+    LOG_LEVEL: str = "INFO"
 
     model_config = SettingsConfigDict(
         env_file=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".env"),
