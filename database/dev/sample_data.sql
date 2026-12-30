@@ -1,14 +1,12 @@
 -- =====================================================================
 -- HỆ THỐNG IT TALENT AI PROFILE (NHÓM 10)
--- Script: database/sample_data.sql (Task [NT-04] - Phụ trách: Đức)
--- Mục đích: Dữ liệu mẫu phục vụ kiểm thử:
+-- CHỈ DÙNG CHO MÔI TRƯỜNG PHÁT TRIỂN. Nạp bằng: python database/migrate.py sample-data
+-- Dữ liệu mẫu:
 -- - 2 tài khoản NTD và 6 tài khoản ứng viên (4 công khai, 2 riêng tư)
 -- - Mỗi hồ sơ có 3-6 kỹ năng, đủ 4 cấp độ Intern/Junior/Middle/Senior
 -- - 3 JD (2 mở, 1 đóng) với kỹ năng bắt buộc và ưu tiên
 -- Mật khẩu chung của tất cả tài khoản: 12345678 (đã băm bằng bcrypt)
 -- =====================================================================
-
-USE it_talent_ai;
 
 -- 1. TẠO 8 TÀI KHOẢN MẪU (2 NTD, 6 ỨNG VIÊN)
 -- Chuỗi băm bcrypt của mật khẩu '12345678': $2b$12$qnxkq/P3jMhS5cBrgCW3m.7xQirGLeNq9kjWgN4./9sRPc8wUnjTG

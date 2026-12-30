@@ -32,21 +32,18 @@
 
 ## 🗄️ 3. Thiết lập Cơ sở dữ liệu MySQL
 1. Khởi động MySQL Server (qua XAMPP, MySQL Workbench hoặc MySQL CLI).
-2. Tạo database mới với bảng mã UTF-8:
-   ```sql
-   CREATE DATABASE it_talent_ai CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-3. Nạp dữ liệu theo đúng thứ tự 3 file SQL trong thư mục `database/`:
+2. Điền `DATABASE_URL` và `TEST_DATABASE_URL` trong `backend/.env` (xem Bước 4.2). Tên database test phải kết thúc bằng `_test`.
+3. Từ thư mục gốc dự án, với môi trường ảo của backend đã bật, chạy:
    ```bash
-   # Bước 1: Khởi tạo 7 bảng và 3 chỉ mục Index
-   mysql -u root -p it_talent_ai < database/schema.sql
-
-   # Bước 2: Nạp 60 kỹ năng chuẩn IT phân loại 6 nhóm
-   mysql -u root -p it_talent_ai < database/seed_skills.sql
-
-   # Bước 3: Nạp dữ liệu mẫu để chạy thử nghiệm và kiểm thử
-   mysql -u root -p it_talent_ai < database/sample_data.sql
+   python database/migrate.py create-db
+   python database/migrate.py up
+   python database/migrate.py create-db --test
+   python database/migrate.py up --test
    ```
+   `up` tạo 7 bảng, 3 chỉ mục và nạp 60 kỹ năng chuẩn. Có thể chạy lại nhiều lần, chỉ migration chưa chạy mới được áp dụng.
+4. Các lệnh khác: `status` (xem tiến trình), `down` (hoàn tác migration gần nhất, phải gõ tên database để xác nhận).
+5. Database cũ đã dựng bằng `schema.sql` và `seed_skills.sql`: chạy `python database/migrate.py baseline` một lần để đánh dấu là đã áp dụng, dữ liệu giữ nguyên.
+6. Dữ liệu mẫu (chỉ dùng cho phát triển, có tài khoản mật khẩu công khai): `python database/migrate.py sample-data`. Lệnh từ chối chạy nếu bảng `users` đã có dữ liệu.
 
 ---
 
@@ -81,7 +78,9 @@ AI_MODE=mock
 AI_API_KEY=
 AI_MODEL=claude-sonnet-5-5
 LOG_LEVEL=INFO
+TEST_DATABASE_URL=mysql+pymysql://USER:PASSWORD@127.0.0.1:3306/it_talent_ai_test?charset=utf8mb4
 ```
+* `TEST_DATABASE_URL` là database riêng cho bộ test, tên phải kết thúc bằng `_test`. Bộ test xóa dữ liệu trong database này và từ chối chạy nếu thiếu biến hoặc sai tên.
 * `DATABASE_URL` và `JWT_SECRET_KEY` là bắt buộc. Thiếu hoặc dùng giá trị mẫu thì ứng dụng không khởi động và báo lỗi rõ ràng.
 * Tạo `JWT_SECRET_KEY` bằng lệnh: `python -c "import secrets; print(secrets.token_urlsafe(48))"`
 * `AI_MODE=mock` dùng AI giả lập, không cần khóa. `AI_MODE=real` gọi Claude thật và bắt buộc có `AI_API_KEY`.
@@ -109,12 +108,11 @@ Frontend được thiết kế theo cấu trúc Static Web hiện đại, không
 ## 🧪 6. Chạy Kiểm thử Tự động (Automated Test Suite)
 Hệ thống tích hợp bộ kiểm thử toàn diện với pytest kiểm tra chặt chẽ toàn bộ logic nghiệp vụ và quyền truy cập:
 
+Bộ test chạy trên database test riêng (`TEST_DATABASE_URL`, đã dựng bằng `python database/migrate.py up --test`), không đụng tới database phát triển:
 ```bash
 cd backend
-pytest tests/
+pytest tests -q
 ```
-**Kết quả kiểm thử:**
-$$\mathbf{88 / 88\ tests\ PASSED}\ (100\%)$$
 * `test_auth.py`: Kiểm tra băm Bcrypt, token JWT, đăng ký, đăng nhập.
 * `test_auth_dependencies_integration.py` & `test_dependencies.py`: Kiểm tra bảo vệ route theo role.
 * `test_profiles.py`: Kiểm tra xem, sửa hồ sơ, quản lý kỹ năng, và xóa tài khoản cascade (HS-04).
@@ -141,7 +139,7 @@ IT_Talent_AI_Profile_Code/
 │   ├── tests/               # 88 ca kiểm thử tự động pytest
 │   ├── requirements.txt     # Danh sách thư viện Python
 │   └── .env.example         # File mẫu cấu hình biến môi trường
-├── database/                # Mã nguồn SQL (schema.sql, seed_skills.sql, sample_data.sql)
+├── database/                # migrate.py, migrations/ (SQL tạo bảng, nạp kỹ năng và SQL hoàn tác), dev/sample_data.sql
 ├── docs/                    # Tài liệu kỹ thuật & Bảng kiểm thử (KT-01)
 ├── frontend/                # Giao diện người dùng HTML/CSS/JS (login, profile, jobs, candidates, match, cv-upload, evaluation)
 └── README.md                # Hướng dẫn chi tiết cài đặt và sử dụng
