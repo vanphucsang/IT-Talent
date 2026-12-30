@@ -1,4 +1,5 @@
 import json
+import logging
 import requests
 
 from pydantic import ValidationError
@@ -7,9 +8,9 @@ from app.core.config import settings
 from app.schemas.cv import CvResult
 from app.services.prompts import build_cv_extraction_prompt, build_summary_prompt
 
+logger = logging.getLogger(__name__)
 
 ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
-ANTHROPIC_MODEL = "claude-sonnet-5"
 ANTHROPIC_VERSION = "2023-06-01"
 
 MAX_RETRIES = 2
@@ -30,7 +31,7 @@ def call_ai(prompt: str) -> str:
     }
 
     payload = {
-        "model": ANTHROPIC_MODEL,
+        "model": settings.AI_MODEL,
         "max_tokens": 4096,
         "messages": [
             {
@@ -39,6 +40,8 @@ def call_ai(prompt: str) -> str:
             }
         ]
     }
+
+    logger.info("Gọi Claude API, model=%s", settings.AI_MODEL)
 
     try:
         response = requests.post(
@@ -168,6 +171,7 @@ def extract_cv(
 
         except (json.JSONDecodeError, ValidationError, ValueError, RuntimeError) as error:
             last_error = error
+            logger.warning("Phân tích CV bằng AI thất bại (lần %s/%s): %s", attempt + 1, MAX_RETRIES + 1, error)
 
             if attempt < MAX_RETRIES:
                 prompt += """
@@ -178,6 +182,8 @@ hoặc không đáp ứng cấu trúc dữ liệu yêu cầu.
 Hãy tạo lại JSON hợp lệ theo đúng cấu trúc.
 Chỉ trả về JSON, không thêm nội dung khác.
 """
+
+    logger.error("Phân tích CV bằng AI thất bại sau %s lần thử: %s", MAX_RETRIES + 1, last_error)
 
     if isinstance(last_error, RuntimeError):
         raise RuntimeError(
@@ -247,5 +253,5 @@ def make_summary(
             cleaned = cleaned.strip()
         return _limit_words(cleaned, 150)
     except Exception:
-        # Nếu AI lỗi (mất mạng, timeout, API lỗi) thì trả chuỗi rỗng
+        logger.exception("Không tạo được bản tóm tắt năng lực bằng AI")
         return ""

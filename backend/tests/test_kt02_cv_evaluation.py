@@ -103,7 +103,7 @@ def test_tc_cv_03_scanned_pdf_without_text(kt02_context):
     assert "Không trích xuất được văn bản" in body["error_message"]
 
 
-def test_tc_cv_04_ai_error_handling(kt02_context, monkeypatch):
+def test_tc_cv_04_ai_error_handling(kt02_context, monkeypatch, caplog):
     """Khi AI gặp lỗi ngoại lệ hoặc timeout, hệ thống bắt lỗi an toàn và ghi nhận status failed."""
     client, *_ = kt02_context
 
@@ -119,7 +119,9 @@ def test_tc_cv_04_ai_error_handling(kt02_context, monkeypatch):
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == "failed"
-    assert "AI API Connection Timeout" in body["error_message"]
+    assert "Không thể phân tích CV bằng AI" in body["error_message"]
+    assert "AI API Connection Timeout" not in body["error_message"]
+    assert "AI API Connection Timeout" in caplog.text
 
 
 def test_tc_cv_05_view_other_candidate_cv_raises_404(kt02_context):

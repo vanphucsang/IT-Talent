@@ -68,3 +68,9 @@ def test_ai_mode_khong_phan_biet_hoa_thuong():
 def test_ai_mode_gia_tri_la_bi_tu_choi():
     with pytest.raises(ValidationError):
         tao(DATABASE_URL=DB_URL, JWT_SECRET_KEY=GOOD_SECRET, AI_MODE="abc")
+
+
+def test_ai_model_va_log_level_mac_dinh():
+    cfg = tao(DATABASE_URL=DB_URL, JWT_SECRET_KEY=GOOD_SECRET)
+    assert cfg.AI_MODEL == "claude-sonnet-5-5"
+    assert cfg.LOG_LEVEL == "INFO"
