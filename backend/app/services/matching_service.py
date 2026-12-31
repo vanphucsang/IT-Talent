@@ -1,5 +1,6 @@
 from fastapi import HTTPException
-from app.models import Profile, ProfileSkill
+from sqlalchemy.orm import selectinload
+from app.models import Profile, ProfileSkill, Job, JobSkill
 
 PAGE_SIZE = 10
 MIN_PROFICIENCY = 3
@@ -103,9 +104,7 @@ def get_candidate_detail(db, profile_id):
 
 
 def get_job_matches(db, current_user, job_id, page=1):
-    from app.models.job import Job
-
-    job = db.query(Job).filter(Job.id == job_id).first()
+    job = db.query(Job).options(selectinload(Job.skills).selectinload(JobSkill.skill)).filter(Job.id == job_id).first()
     if job is None or job.recruiter_id != current_user.id:
         raise HTTPException(status_code=404, detail="Tin tuyển dụng không tồn tại")
 
@@ -115,7 +114,7 @@ def get_job_matches(db, current_user, job_id, page=1):
     if page < 1:
         raise HTTPException(status_code=422, detail="page phải từ 1 trở lên")
 
-    profiles = db.query(Profile).filter(Profile.is_public == True).all()
+    profiles = db.query(Profile).options(selectinload(Profile.skills)).filter(Profile.is_public == True).all()
 
     match_items = []
     for profile in profiles:
